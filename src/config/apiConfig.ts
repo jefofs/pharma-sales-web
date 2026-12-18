@@ -1,21 +1,16 @@
-import { Platform } from 'react-native';
-
-const LOCAL_API_URL = Platform.OS === 'android'
-  ? 'http://192.168.1.14:8080/api' 
-  : 'http://localhost:8080/api';
+const LOCAL_API_URL = 'http://localhost:8080/api';
 
 export const API_CONFIG = {
-  BASE_URL: process.env.EXPO_PUBLIC_API_URL || LOCAL_API_URL,
+  BASE_URL: process.env.NEXT_PUBLIC_API_URL || LOCAL_API_URL,
   TIMEOUT: 30000,
-
   RETRY_ATTEMPTS: 3,
-  RETRY_DELAY: 1000, 
+  RETRY_DELAY: 1000,
 
   ENDPOINTS: {
     DOCTORS: '/doctors',
     DOCTOR_BY_ID: (id: string) => `/doctors/${id}`,
-    SEARCH_DOCTORS: (query: string) => `/doctors?search=${encodeURIComponent(query)}`,
-
+    SEARCH_DOCTORS: (query: string) =>
+      `/doctors?search=${encodeURIComponent(query)}`,
   },
 };
 
@@ -36,12 +31,13 @@ export async function apiRequest<T>(
 ): Promise<T> {
   try {
     const url = buildURL(endpoint);
+
     const options: RequestInit = {
       method,
       headers: getDefaultHeaders(),
     };
 
-    if (body) {
+    if (body !== undefined) {
       options.body = JSON.stringify(body);
     }
 
@@ -69,47 +65,3 @@ export interface ApiError {
   message: string;
   error?: string;
 }
-
-// ============================================
-// CONFIGURAÇÕES POR AMBIENTE
-// ============================================
-
-/*
-// Development
-const DEV_CONFIG = {
-  BASE_URL: 'http://localhost:8080/api',
-  TIMEOUT: 30000,
-  DEBUG: true,
-};
-
-// Production
-const PROD_CONFIG = {
-  BASE_URL: 'https://api.pharmasales.com/api',
-  TIMEOUT: 10000,
-  DEBUG: false,
-};
-
-// Selecionar configuração baseado no ambiente
-const currentEnv = process.env.NODE_ENV || 'development';
-export const API_CONFIG = currentEnv === 'production' ? PROD_CONFIG : DEV_CONFIG;
-*/
-
-// ============================================
-// VARIÁVEIS DE AMBIENTE EXPO (EXPO_PUBLIC_)
-// ============================================
-
-/*
-Criar arquivo .env no diretório raiz do projeto mobile:
-
-// .env
-EXPO_PUBLIC_API_URL=http://192.168.1.14:8080/api
-EXPO_PUBLIC_DEBUG=true
-
-// .env.production
-EXPO_PUBLIC_API_URL=https://api.pharmasales.com/api
-EXPO_PUBLIC_DEBUG=false
-
-Acessar no código:
-const apiUrl = process.env.EXPO_PUBLIC_API_URL;
-const debug = process.env.EXPO_PUBLIC_DEBUG === 'true';
-*/
